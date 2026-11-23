@@ -48,7 +48,7 @@ echo ""
 echo "--- Test: sql:drop --exclude omits excluded table ---"
 run_moosh sql:drop -p "$MOODLE_PATH" --exclude=mdl_config
 assert_output_contains "Lists mdl_user" "mdl_user" "$OUT"
-if echo "$OUT" | grep -qE '^  mdl_config$'; then
+if grep -qE '^  mdl_config$' <<< "$OUT"; then
     echo "  FAIL: Omits mdl_config from list (line '  mdl_config' was present)"
     ((FAIL++))
 else
@@ -60,14 +60,14 @@ echo ""
 echo "--- Test: sql:drop --exclude with multiple tables ---"
 run_moosh sql:drop -p "$MOODLE_PATH" --exclude=mdl_config,mdl_user
 assert_output_contains "Lists mdl_course" "mdl_course" "$OUT"
-if echo "$OUT" | grep -qE '^  mdl_user$'; then
+if grep -qE '^  mdl_user$' <<< "$OUT"; then
     echo "  FAIL: Omits mdl_user (line '  mdl_user' was present)"
     ((FAIL++))
 else
     echo "  PASS: Omits mdl_user"
     ((PASS++))
 fi
-if echo "$OUT" | grep -qE '^  mdl_config$'; then
+if grep -qE '^  mdl_config$' <<< "$OUT"; then
     echo "  FAIL: Omits mdl_config (line '  mdl_config' was present)"
     ((FAIL++))
 else
@@ -88,10 +88,10 @@ run_moosh sql:drop -p "$MOODLE_PATH" --run
 assert_output_contains "Reports dropped count" "Dropped" "$OUT"
 
 # Count remaining tables directly via the DB.
-DB_NAME=$(grep -oP "\\\$CFG->dbname\s*=\s*'\K[^']+" "$MOODLE_DIR/config.php")
-DB_USER=$(grep -oP "\\\$CFG->dbuser\s*=\s*'\K[^']+" "$MOODLE_DIR/config.php")
-DB_PASS=$(grep -oP "\\\$CFG->dbpass\s*=\s*'\K[^']+" "$MOODLE_DIR/config.php")
-DB_HOST=$(grep -oP "\\\$CFG->dbhost\s*=\s*'\K[^']+" "$MOODLE_DIR/config.php")
+DB_NAME=$(moodle_cfg "$MOODLE_DIR/config.php" dbname)
+DB_USER=$(moodle_cfg "$MOODLE_DIR/config.php" dbuser)
+DB_PASS=$(moodle_cfg "$MOODLE_DIR/config.php" dbpass)
+DB_HOST=$(moodle_cfg "$MOODLE_DIR/config.php" dbhost)
 
 REMAINING=$(mysql -N -u"$DB_USER" -p"$DB_PASS" -h"$DB_HOST" -e "SHOW TABLES" "$DB_NAME" 2>/dev/null | wc -l)
 if [ "$REMAINING" -eq 0 ]; then

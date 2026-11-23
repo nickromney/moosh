@@ -42,7 +42,11 @@ LAST_CMD=""
 # Released by print_summary on normal exit; stale locks (whose PID is no
 # longer running) are reclaimed automatically on the next run.
 
-MOOSH_TEST_LOCK_DATAROOT=$(grep -oP "\\\$CFG->dataroot\s*=\s*['\"]\K[^'\"]+" "$MOODLE_DIR/config.php" 2>/dev/null || true)
+# shellcheck source=tests/lib_config.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib_config.sh"
+MOOSH_TEST_LOCK_DATAROOT=$(moodle_cfg "$MOODLE_DIR/config.php" dataroot)
+# The dataroot of the Moodle under test, for tests that inspect it directly.
+MOODLE_DATAROOT="$MOOSH_TEST_LOCK_DATAROOT"
 if [ -z "$MOOSH_TEST_LOCK_DATAROOT" ] || [ ! -d "$MOOSH_TEST_LOCK_DATAROOT" ]; then
     echo "ERROR: Could not resolve \$CFG->dataroot from $MOODLE_DIR/config.php."
     exit 1

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Integration test for moosh2 event:discover command
-# Requires Moodle source at ~/git/moodle/public
+# Scans MOODLE_SRC, or the public/ tree of the Moodle under test when unset
 #
 # Usage: bash tests/test_event_discover.sh
 #
@@ -12,7 +12,7 @@ echo "=== moosh2 event:discover integration tests ==="
 echo "moosh path:  $MOOSH"
 echo ""
 
-MOODLE_SRC="$HOME/git/moodle/public"
+MOODLE_SRC="${MOODLE_SRC:-$MOODLE_PATH}"
 
 # ── Help output ───────────────────────────────────────────────────
 

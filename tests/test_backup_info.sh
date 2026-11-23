@@ -48,9 +48,8 @@ run_moosh backup:info -p "$MOODLE_PATH" /tmp/test_backup_algebra.mbz
 assert_output_contains "Shows File" "test_backup_algebra.mbz" "$OUT"
 assert_output_contains "Shows Archive type gzip" "gzip" "$OUT"
 assert_output_contains "Shows Moodle version" "Moodle version" "$OUT"
-MOODLE_BASENAME="$(basename "${MOODLE_DIR:-/var/www/html/moodle52}")"
-MOODLE_VER="${MOODLE_BASENAME#moodle}"
-MOODLE_VER_DOT="${MOODLE_VER:0:1}.${MOODLE_VER:1}"
+# The release of the Moodle under test, for example "5.3", from its version.php.
+MOODLE_VER_DOT=$(grep -oP "^\s*\\\$release\s*=\s*'\K[0-9]+\.[0-9]+" "$MOODLE_PATH/version.php")
 assert_output_contains "Shows Moodle release" "$MOODLE_VER_DOT" "$OUT"
 assert_output_contains "Shows Backup date" "Backup date" "$OUT"
 assert_output_contains "Shows Course fullname" "Algebra Fundamentals" "$OUT"

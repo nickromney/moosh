@@ -135,9 +135,16 @@ assert_output_contains "Shows component" "theme_boost" "$OUT"
 echo ""
 
 echo "--- Test: Import to different theme ---"
-run_moosh theme:settings-import -p "$MOODLE_PATH" --target-theme classic "$EXPORT_FILE"
-assert_output_contains "Target theme" "classic" "$OUT"
-assert_output_contains "Target component" "theme_classic" "$OUT"
+# Moodle 5.3 no longer ships theme_classic; Boost is then the only theme installed.
+if [ -d "$MOODLE_PATH/theme/classic" ]; then
+    run_moosh theme:settings-import -p "$MOODLE_PATH" --target-theme classic "$EXPORT_FILE"
+    assert_output_contains "Target theme" "classic" "$OUT"
+    assert_output_contains "Target component" "theme_classic" "$OUT"
+else
+    run_moosh theme:settings-import -p "$MOODLE_PATH" --target-theme classic "$EXPORT_FILE"
+    assert_output_contains "Classic absent: reports not installed" "not installed" "$OUT"
+    assert_output_contains "Classic absent: lists available themes" "boost" "$OUT"
+fi
 echo ""
 
 echo "--- Test: Nonexistent target theme ---"

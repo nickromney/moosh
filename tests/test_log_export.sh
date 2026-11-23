@@ -170,7 +170,7 @@ fi
 EVENTNAME_COL=$(head -1 "$COMPACT_DIR/logs.csv" | tr ',' '\n' | grep -n "eventname" | cut -d: -f1)
 if [ -n "$EVENTNAME_COL" ]; then
     FIRST_EVENT=$(tail -n +2 "$COMPACT_DIR/logs.csv" | head -1 | cut -d',' -f"$EVENTNAME_COL" | tr -d '"')
-    if echo "$FIRST_EVENT" | grep -qE '^[0-9]+$'; then
+    if grep -qE '^[0-9]+$' <<< "$FIRST_EVENT"; then
         echo "  PASS: Compact eventname is numeric ID ($FIRST_EVENT)"
         ((PASS++))
     else

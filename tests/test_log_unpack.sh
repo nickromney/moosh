@@ -89,7 +89,7 @@ fi
 EVENTNAME_COL=$(head -1 "$TMPDIR/restored.csv" | tr ',' '\n' | grep -n "eventname" | cut -d: -f1)
 if [ -n "$EVENTNAME_COL" ]; then
     FIRST_EVENT=$(tail -n +2 "$TMPDIR/restored.csv" | head -1 | cut -d',' -f"$EVENTNAME_COL" | tr -d '"')
-    if echo "$FIRST_EVENT" | grep -q '\\'; then
+    if grep -q '\\' <<< "$FIRST_EVENT"; then
         echo "  PASS: Restored eventname is a string ($FIRST_EVENT)"
         ((PASS++))
     else
@@ -105,7 +105,7 @@ fi
 ORIGIN_COL=$(head -1 "$TMPDIR/restored.csv" | tr ',' '\n' | grep -n "^origin$" | cut -d: -f1)
 if [ -n "$ORIGIN_COL" ]; then
     FIRST_ORIGIN=$(tail -n +2 "$TMPDIR/restored.csv" | head -1 | cut -d',' -f"$ORIGIN_COL" | tr -d '"')
-    if echo "$FIRST_ORIGIN" | grep -qE '^(web|cli|ws|cron|restore)$'; then
+    if grep -qE '^(web|cli|ws|cron|restore)$' <<< "$FIRST_ORIGIN"; then
         echo "  PASS: Restored origin is a string ($FIRST_ORIGIN)"
         ((PASS++))
     else
@@ -126,7 +126,7 @@ FIRST_ACTION=$($PHP -r '
     echo $row[$idx] ?? "";
     fclose($fh);
 ' "$TMPDIR/restored.csv")
-if echo "$FIRST_ACTION" | grep -qE '^[a-z]+$'; then
+if grep -qE '^[a-z]+$' <<< "$FIRST_ACTION"; then
     echo "  PASS: Restored action is a string ($FIRST_ACTION)"
     ((PASS++))
 else

@@ -9,7 +9,7 @@
 source "$(dirname "$0")/common.sh"
 
 MOODLE_BASENAME="$(basename "${MOODLE_DIR}")"
-DATAROOT="/opt/data/$MOODLE_BASENAME"
+DATAROOT="${MOODLE_DATAROOT:-/opt/data/$MOODLE_BASENAME}"
 
 echo "=== moosh2 archive:dump / archive:restore integration tests ==="
 echo "Moodle path: $MOODLE_PATH"
@@ -69,28 +69,28 @@ echo ""
 
 echo "--- Test: --db archive contains MANIFEST.yml + database.sql, no code/ or files/ ---"
 ENTRIES=$(tar -tzf "$DB_ARCHIVE")
-if echo "$ENTRIES" | grep -qE "^MANIFEST.yml$"; then
+if grep -qE "^MANIFEST.yml$" <<< "$ENTRIES"; then
     echo "  PASS: Archive has MANIFEST.yml"
     ((PASS++))
 else
     echo "  FAIL: MANIFEST.yml missing"
     ((FAIL++))
 fi
-if echo "$ENTRIES" | grep -qE "^database.sql$"; then
+if grep -qE "^database.sql$" <<< "$ENTRIES"; then
     echo "  PASS: Archive has database.sql"
     ((PASS++))
 else
     echo "  FAIL: database.sql missing"
     ((FAIL++))
 fi
-if echo "$ENTRIES" | grep -q "^code/"; then
+if grep -q "^code/" <<< "$ENTRIES"; then
     echo "  FAIL: --db archive should not contain code/"
     ((FAIL++))
 else
     echo "  PASS: No code/ in --db archive"
     ((PASS++))
 fi
-if echo "$ENTRIES" | grep -q "^files/"; then
+if grep -q "^files/" <<< "$ENTRIES"; then
     echo "  FAIL: --db archive should not contain files/"
     ((FAIL++))
 else
@@ -107,7 +107,7 @@ assert_output_contains "MANIFEST flags db: true" "database: true" "$MANIFEST"
 assert_output_contains "MANIFEST flags code: false" "code: false" "$MANIFEST"
 assert_output_contains "MANIFEST flags files: false" "files: false" "$MANIFEST"
 assert_output_contains "MANIFEST has db driver" "driver:" "$MANIFEST"
-assert_output_contains "MANIFEST has db name" "moodle52" "$MANIFEST"
+assert_output_contains "MANIFEST has db name" "$(moodle_cfg "$MOODLE_DIR/config.php" dbname)" "$MANIFEST"
 echo ""
 
 echo "--- Test: database.sql contains expected schema ---"
@@ -147,35 +147,35 @@ run_moosh archive:dump -p "$MOODLE_PATH" --files "$FILES_ARCHIVE"
 EXIT_CODE=$?
 assert_exit_code "Exit 0" 0 "$EXIT_CODE"
 ENTRIES=$(tar -tzf "$FILES_ARCHIVE")
-if echo "$ENTRIES" | grep -q "^files/filedir/"; then
+if grep -q "^files/filedir/" <<< "$ENTRIES"; then
     echo "  PASS: Archive has files/filedir/"
     ((PASS++))
 else
     echo "  FAIL: files/filedir/ missing"
     ((FAIL++))
 fi
-if echo "$ENTRIES" | grep -q "^files/cache/"; then
+if grep -q "^files/cache/" <<< "$ENTRIES"; then
     echo "  FAIL: cache/ should be excluded"
     ((FAIL++))
 else
     echo "  PASS: cache/ correctly excluded"
     ((PASS++))
 fi
-if echo "$ENTRIES" | grep -q "^files/localcache/"; then
+if grep -q "^files/localcache/" <<< "$ENTRIES"; then
     echo "  FAIL: localcache/ should be excluded"
     ((FAIL++))
 else
     echo "  PASS: localcache/ correctly excluded"
     ((PASS++))
 fi
-if echo "$ENTRIES" | grep -q "^files/temp/"; then
+if grep -q "^files/temp/" <<< "$ENTRIES"; then
     echo "  FAIL: temp/ should be excluded"
     ((FAIL++))
 else
     echo "  PASS: temp/ correctly excluded"
     ((PASS++))
 fi
-if echo "$ENTRIES" | grep -q "^files/sessions/"; then
+if grep -q "^files/sessions/" <<< "$ENTRIES"; then
     echo "  FAIL: sessions/ should be excluded"
     ((FAIL++))
 else
@@ -198,21 +198,21 @@ run_moosh archive:dump -p "$MOODLE_PATH" --code \
 EXIT_CODE=$?
 assert_exit_code "Exit 0" 0 "$EXIT_CODE"
 ENTRIES=$(tar -tzf "$CODE_ARCHIVE")
-if echo "$ENTRIES" | grep -qE "^code/composer.json$"; then
+if grep -qE "^code/composer.json$" <<< "$ENTRIES"; then
     echo "  PASS: code/composer.json present"
     ((PASS++))
 else
     echo "  FAIL: code/composer.json missing"
     ((FAIL++))
 fi
-if echo "$ENTRIES" | grep -q "^code/vendor/"; then
+if grep -q "^code/vendor/" <<< "$ENTRIES"; then
     echo "  FAIL: vendor/ should be excluded"
     ((FAIL++))
 else
     echo "  PASS: vendor/ excluded"
     ((PASS++))
 fi
-if echo "$ENTRIES" | grep -q "^code/public/"; then
+if grep -q "^code/public/" <<< "$ENTRIES"; then
     echo "  FAIL: public/ should be excluded"
     ((FAIL++))
 else
@@ -243,10 +243,10 @@ run_moosh archive:dump -p "$MOODLE_PATH" \
 EXIT_CODE=$?
 assert_exit_code "Exit 0" 0 "$EXIT_CODE"
 ENTRIES=$(tar -tzf "$FULL_ARCHIVE")
-echo "$ENTRIES" | grep -qE "^MANIFEST.yml$"   && { echo "  PASS: MANIFEST.yml"; ((PASS++)); }   || { echo "  FAIL: MANIFEST.yml missing"; ((FAIL++)); }
-echo "$ENTRIES" | grep -qE "^database.sql$"   && { echo "  PASS: database.sql"; ((PASS++)); }   || { echo "  FAIL: database.sql missing"; ((FAIL++)); }
-echo "$ENTRIES" | grep -q "^code/"            && { echo "  PASS: code/"; ((PASS++)); }          || { echo "  FAIL: code/ missing"; ((FAIL++)); }
-echo "$ENTRIES" | grep -q "^files/filedir/"   && { echo "  PASS: files/filedir/"; ((PASS++)); } || { echo "  FAIL: files/filedir/ missing"; ((FAIL++)); }
+grep -qE "^MANIFEST.yml$" <<< "$ENTRIES"   && { echo "  PASS: MANIFEST.yml"; ((PASS++)); }   || { echo "  FAIL: MANIFEST.yml missing"; ((FAIL++)); }
+grep -qE "^database.sql$" <<< "$ENTRIES"   && { echo "  PASS: database.sql"; ((PASS++)); }   || { echo "  FAIL: database.sql missing"; ((FAIL++)); }
+grep -q "^code/" <<< "$ENTRIES"            && { echo "  PASS: code/"; ((PASS++)); }          || { echo "  FAIL: code/ missing"; ((FAIL++)); }
+grep -q "^files/filedir/" <<< "$ENTRIES"   && { echo "  PASS: files/filedir/"; ((PASS++)); } || { echo "  FAIL: files/filedir/ missing"; ((FAIL++)); }
 
 MANIFEST=$(tar -xzOf "$FULL_ARCHIVE" MANIFEST.yml)
 assert_output_contains "MANIFEST flags code: true" "code: true" "$MANIFEST"
@@ -312,8 +312,8 @@ echo ""
 
 echo "--- Test: db round-trip — modify, restore, verify revert ---"
 # Modify a value in the DB.
-mysql -uroot -pa moodle52 -e "UPDATE mdl_user SET city='ARCHIVE_TEST_MODIFIED' WHERE username='admin';" 2>/dev/null
-CITY_BEFORE=$(mysql -uroot -pa -N -B moodle52 -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
+moodle_db -e "UPDATE mdl_user SET city='ARCHIVE_TEST_MODIFIED' WHERE username='admin';" 2>/dev/null
+CITY_BEFORE=$(moodle_db -N -B -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
 if [ "$CITY_BEFORE" = "ARCHIVE_TEST_MODIFIED" ]; then
     echo "  PASS: City modified before restore"
     ((PASS++))
@@ -327,7 +327,7 @@ EXIT_CODE=$?
 assert_exit_code "Exit 0 for restore" 0 "$EXIT_CODE"
 assert_output_contains "Restore confirmation" "Restored from" "$OUT"
 
-CITY_AFTER=$(mysql -uroot -pa -N -B moodle52 -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
+CITY_AFTER=$(moodle_db -N -B -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
 if [ "$CITY_AFTER" != "ARCHIVE_TEST_MODIFIED" ]; then
     echo "  PASS: City reverted after restore (now: '$CITY_AFTER')"
     ((PASS++))
@@ -399,11 +399,11 @@ echo ""
 # ═══════════════════════════════════════════════════════════════════
 
 echo "--- Test: --db only on full archive restores just the database ---"
-mysql -uroot -pa moodle52 -e "UPDATE mdl_user SET city='SELECTIVE_TEST' WHERE username='admin';" 2>/dev/null
+moodle_db -e "UPDATE mdl_user SET city='SELECTIVE_TEST' WHERE username='admin';" 2>/dev/null
 run_moosh archive:restore -p "$MOODLE_PATH" --db --run "$FULL_ARCHIVE"
 EXIT_CODE=$?
 assert_exit_code "Exit 0" 0 "$EXIT_CODE"
-CITY_AFTER=$(mysql -uroot -pa -N -B moodle52 -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
+CITY_AFTER=$(moodle_db -N -B -e "SELECT city FROM mdl_user WHERE username='admin';" 2>/dev/null)
 if [ "$CITY_AFTER" != "SELECTIVE_TEST" ]; then
     echo "  PASS: DB restored from full archive (city='$CITY_AFTER')"
     ((PASS++))

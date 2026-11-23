@@ -33,7 +33,9 @@ $PHP -r "
 define('CLI_SCRIPT', true);
 require('$MOODLE_PATH/config.php');
 global \$DB;
-\$now = time();
+// Two minutes in the past: an event stamped at the current second still falls inside
+// --days=0 (timecreated >= time()), and the whole file can run within one second.
+\$now = time() - 120;
 
 // 15 failed from IP 10.0.0.99
 for (\$i = 0; \$i < 15; \$i++) {

@@ -113,7 +113,10 @@ DOWNLOAD_DIR=$(mktemp -d)
 
 echo "--- Test: URL only ---"
 run_moosh plugin:download --moodle-version 4.5 --url mod_attendance
-assert_output_contains "Shows download URL" "moodle.org/plugins/download" "$OUT"
+# The plugins directory API decides the download host (moodle.org until 2026,
+# marketplace.moodle.com since), so check the shape rather than the host.
+assert_output_contains "Shows download URL" "https://" "$OUT"
+assert_output_contains "Download URL names the plugin" "mod_attendance" "$OUT"
 assert_output_not_contains "No Downloaded message" "Downloaded:" "$OUT"
 echo ""
 

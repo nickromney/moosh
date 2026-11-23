@@ -37,17 +37,22 @@ MOODLE_MAJOR="${BRANCH:0:1}"
 MOODLE_MINOR="${BRANCH:2:1}"
 MOODLE_VERSION="moodle${MOODLE_MAJOR}${MOODLE_MINOR}"
 
+# shellcheck source=tests/lib_config.sh
+source "$(dirname "$0")/lib_config.sh"
 CONFIG_FILE="$MOODLE_DIR/config.php"
 if [ ! -f "$CONFIG_FILE" ]; then
     echo "ERROR: $CONFIG_FILE not found."
     exit 1
 fi
 
-DB_NAME=$(grep -oP "\\\$CFG->dbname\s*=\s*'\K[^']+" "$CONFIG_FILE")
-DB_USER=$(grep -oP "\\\$CFG->dbuser\s*=\s*'\K[^']+" "$CONFIG_FILE")
-DB_PASS=$(grep -oP "\\\$CFG->dbpass\s*=\s*'\K[^']+" "$CONFIG_FILE")
-DB_HOST=$(grep -oP "\\\$CFG->dbhost\s*=\s*'\K[^']+" "$CONFIG_FILE")
-DATAROOT="/opt/data/$MOODLE_VERSION"
+DB_NAME=$(moodle_cfg "$CONFIG_FILE" dbname)
+DB_USER=$(moodle_cfg "$CONFIG_FILE" dbuser)
+DB_PASS=$(moodle_cfg "$CONFIG_FILE" dbpass)
+DB_HOST=$(moodle_cfg "$CONFIG_FILE" dbhost)
+# Restore into the dataroot config.php uses; the archive holds a directory named
+# after the fixture (for example moodle53), unpacked beside it and moved into place.
+DATAROOT=$(moodle_cfg "$CONFIG_FILE" dataroot)
+DATAROOT="${DATAROOT:-/opt/data/$MOODLE_VERSION}"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 SETUP_DIR="$SCRIPT_DIR/test_data_setup_${MOODLE_VERSION}"
@@ -94,7 +99,11 @@ echo "Dataroot cleared. ($((SECONDS - STEP_START))s)"
 # Restore dataroot from archive.
 echo "Restoring dataroot from data.tar.gz..."
 STEP_START=$SECONDS
-sudo tar -xzf "$DATA_FILE" -C "$(dirname "$DATAROOT")"
+RESTORE_TMP=$(mktemp -d)
+sudo tar -xzf "$DATA_FILE" -C "$RESTORE_TMP"
+sudo mkdir -p "$DATAROOT"
+sudo cp -a "$RESTORE_TMP/$(ls "$RESTORE_TMP" | head -n 1)/." "$DATAROOT/"
+sudo rm -rf "$RESTORE_TMP"
 sudo chown -R $USER $DATAROOT
 echo "Dataroot restored. ($((SECONDS - STEP_START))s)"
 

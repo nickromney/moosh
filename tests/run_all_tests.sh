@@ -32,6 +32,8 @@ for test_file in "$SCRIPT_DIR"/test_*.sh; do
     # (orphan InnoDB tablespaces after restore). Discard the first run's output.
     if [ "$exit_code" -ne 0 ] || [ "${fail_count:-0}" -gt 0 ]; then
         echo "# First run had errors (exit=$exit_code, fail=${fail_count:-0}); retrying after 1s..."
+        # Keep what failed, so a file that only passes on retry can still be diagnosed.
+        grep -A3 -- '  FAIL:' <<< "$output" | sed 's/^/# first run: /' | head -40
         sleep 1
         output=$(bash "$test_file" 2>&1)
         exit_code=$?

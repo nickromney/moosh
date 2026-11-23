@@ -155,7 +155,7 @@ echo "--- Test: Re-import skips existing (no --overwrite) ---"
 run_moosh user:import-pictures -p "$MOODLE_PATH" "$IMGDIR" --run
 assert_output_contains "Shows skipped count" "Skipped (exists):" "$OUT"
 # Check the imported count is 0 in summary
-if echo "$OUT" | grep -q "Imported:          0"; then
+if grep -q "Imported:          0" <<< "$OUT"; then
     echo "  PASS: Zero imports on re-run without overwrite"
     ((PASS++))
 else
@@ -269,7 +269,7 @@ echo "--- Test: Report shows pictures after import ---"
 run_moosh user:import-pictures -p "$MOODLE_PATH" --report -o csv
 assert_output_contains "Admin has picture now" "admin" "$OUT"
 # Check that at least some users have "yes"
-if echo "$OUT" | grep -q ",yes"; then
+if grep -q ",yes" <<< "$OUT"; then
     echo "  PASS: Some users show has_picture=yes after import"
     ((PASS++))
 else

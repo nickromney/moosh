@@ -160,7 +160,7 @@ run_moosh user:login admin -p "$MOODLE_PATH"
 EC=$?
 assert_exit_code "Login exit code 0" 0 $EC
 # Output should contain session_name:session_id format
-echo "$OUT" | grep -qE '^[A-Za-z]+:.+'
+grep -qE '^[A-Za-z]+:.+' <<< "$OUT"
 if [ $? -eq 0 ]; then
     echo "  PASS: Session cookie format"
     ((PASS++))

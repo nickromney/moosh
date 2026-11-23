@@ -42,7 +42,7 @@ echo ""
 
 echo "--- Test: Get single plugin value ---"
 run_moosh config:get -p "$MOODLE_PATH" --plugin mod_forum version
-if echo "$OUT" | grep -qE '^[0-9]+$'; then
+if grep -qE '^[0-9]+$' <<< "$OUT"; then
     echo "  PASS: Plugin version is numeric ($OUT)"
     ((PASS++))
 else
@@ -128,9 +128,9 @@ run_moosh config:export -p "$MOODLE_PATH" "$TMPFILE"
 assert_output_contains "Shows exported" "Exported to" "$OUT"
 assert_output_contains "Shows filename" "$TMPFILE" "$OUT"
 # Verify file content
-CONTENT=$(cat "$TMPFILE")
-echo "$CONTENT" | grep -q '"_type": "core"'
-if [ $? -eq 0 ]; then
+# grep the file itself: with pipefail, `echo "$CONTENT" | grep -q` fails whenever
+# grep exits on the first match before echo finishes writing (SIGPIPE, status 141).
+if grep -q '"_type": "core"' "$TMPFILE"; then
     echo "  PASS: File contains core export"
     ((PASS++))
 else

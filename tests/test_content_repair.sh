@@ -148,7 +148,7 @@ assert_output_contains "Shows updated" "Updated" "$OUT"
 # Verify the replacement
 VERIFY=$($PHP $MOOSH sql:select "SELECT configdata FROM {block_instances} WHERE id=$TEST_ID" -p "$MOODLE_PATH" -o csv 2>&1 | tail -1)
 DECODED=$(echo "$VERIFY" | base64 -d 2>/dev/null)
-echo "$DECODED" | grep -q "example.org"
+grep -q "example.org" <<< "$DECODED"
 if [ $? -eq 0 ]; then
     echo "  PASS: Encoded data contains replacement"
     ((PASS++))

@@ -188,7 +188,7 @@ else
 fi
 # Verify it's actually gzipped
 FILE_TYPE=$(file "$TMPDIR/dump.sql.gz" 2>/dev/null)
-if echo "$FILE_TYPE" | grep -q "gzip"; then
+if grep -q "gzip" <<< "$FILE_TYPE"; then
     echo "  PASS: File is gzip compressed"
     ((PASS++))
 else
