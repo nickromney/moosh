@@ -390,7 +390,7 @@ while ($record = $result->fetch_assoc()) {
             $timecreatedIndex = $headerIndex['timecreated'] ?? false;
         }
 
-        fputcsv($fp, $headers);
+        fputcsv($fp, $headers, ',', '"', '\\');
         $headersWritten = true;
     }
 
@@ -434,7 +434,7 @@ while ($record = $result->fetch_assoc()) {
         }
     }
 
-    fputcsv($fp, $row);
+    fputcsv($fp, $row, ',', '"', '\\');
     $count++;
 }
 

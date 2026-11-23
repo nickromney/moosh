@@ -206,7 +206,7 @@ class LogExport52Handler extends BaseHandler
                     $actionIndex = $headerIndex['action'] ?? false;
                     $timecreatedIndex = $headerIndex['timecreated'] ?? false;
                 }
-                fputcsv($fp, $headers);
+                fputcsv($fp, $headers, ',', '"', '\\');
                 $headersWritten = true;
             }
 
@@ -250,7 +250,7 @@ class LogExport52Handler extends BaseHandler
                 }
             }
 
-            fputcsv($fp, $row);
+            fputcsv($fp, $row, ',', '"', '\\');
             $count++;
         }
         $rs->close();

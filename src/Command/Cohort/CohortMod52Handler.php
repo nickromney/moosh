@@ -190,7 +190,7 @@ class CohortMod52Handler extends BaseHandler
             return null;
         }
 
-        $headers = fgetcsv($fh);
+        $headers = fgetcsv($fh, null, ',', '"', '\\');
         if (!$headers) {
             fclose($fh);
             $output->writeln('<error>Empty CSV or invalid format.</error>');
@@ -209,7 +209,7 @@ class CohortMod52Handler extends BaseHandler
 
         $userIds = [];
         $lineNum = 1;
-        while (($row = fgetcsv($fh)) !== false) {
+        while (($row = fgetcsv($fh, null, ',', '"', '\\')) !== false) {
             $lineNum++;
             if ($usernameCol !== false && isset($row[$usernameCol])) {
                 $user = $DB->get_record('user', ['username' => $row[$usernameCol]]);

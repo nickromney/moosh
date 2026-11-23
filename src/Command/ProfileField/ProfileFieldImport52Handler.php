@@ -46,7 +46,7 @@ class ProfileFieldImport52Handler extends BaseHandler
             return Command::FAILURE;
         }
 
-        $headers = fgetcsv($fh);
+        $headers = fgetcsv($fh, null, ',', '"', '\\');
         if (!$headers) {
             $output->writeln('<error>Empty CSV file or invalid format.</error>');
             fclose($fh);
@@ -54,7 +54,7 @@ class ProfileFieldImport52Handler extends BaseHandler
         }
 
         $rows = [];
-        while (($row = fgetcsv($fh)) !== false) {
+        while (($row = fgetcsv($fh, null, ',', '"', '\\')) !== false) {
             if (count($row) === count($headers)) {
                 $rows[] = array_combine($headers, $row);
             }

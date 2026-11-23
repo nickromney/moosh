@@ -70,9 +70,9 @@ class ProfileFieldExport52Handler extends BaseHandler
                 $output->writeln("<error>Cannot open file for writing: $filePath</error>");
                 return Command::FAILURE;
             }
-            fputcsv($fh, $headers);
+            fputcsv($fh, $headers, ',', '"', '\\');
             foreach ($rows as $row) {
-                fputcsv($fh, $row);
+                fputcsv($fh, $row, ',', '"', '\\');
             }
             fclose($fh);
             $output->writeln("Exported " . count($rows) . " field(s) to $filePath");

@@ -87,7 +87,7 @@ class LogUnpack52Handler extends BaseHandler
             return Command::FAILURE;
         }
 
-        $headers = fgetcsv($fhIn);
+        $headers = fgetcsv($fhIn, null, ',', '"', '\\');
         if ($headers === false) {
             fclose($fhIn);
             $output->writeln('<error>Could not read CSV headers from ' . $file . '</error>');
@@ -103,7 +103,7 @@ class LogUnpack52Handler extends BaseHandler
         }
 
         // Write header with id prepended.
-        fputcsv($fhOut, array_merge(['id'], $headers));
+        fputcsv($fhOut, array_merge(['id'], $headers), ',', '"', '\\');
 
         // Build header index for O(1) column lookup.
         $headerIndex = array_flip($headers);
@@ -135,7 +135,7 @@ class LogUnpack52Handler extends BaseHandler
 
         $rowCount = 0;
         $currentId = $firstId;
-        while (($row = fgetcsv($fhIn)) !== false) {
+        while (($row = fgetcsv($fhIn, null, ',', '"', '\\')) !== false) {
             // Restore eventname from numeric ID.
             if ($eventNameIndex !== false && isset($row[$eventNameIndex])) {
                 $eventId = (int) $row[$eventNameIndex];
@@ -177,7 +177,7 @@ class LogUnpack52Handler extends BaseHandler
                 }
             }
 
-            fputcsv($fhOut, array_merge([$currentId], $row));
+            fputcsv($fhOut, array_merge([$currentId], $row), ',', '"', '\\');
             $currentId++;
             $rowCount++;
         }

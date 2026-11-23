@@ -38,7 +38,7 @@ class FontawesomeList52Handler extends BaseHandler
         $search = $input->getArgument('search');
         $styleFilter = $input->getOption('style');
 
-        $scssPath = $CFG->dirroot . '/theme/boost/scss/fontawesome/_variables.scss';
+        $scssPath = $this->variablesScssPath();
         if (!file_exists($scssPath)) {
             $output->writeln('<error>Font Awesome SCSS variables file not found.</error>');
             return Command::FAILURE;
@@ -94,6 +94,15 @@ class FontawesomeList52Handler extends BaseHandler
         $formatter->display(['name', 'codepoint', 'style', 'html'], $rows);
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Path to Font Awesome's SCSS variables file in this Moodle release.
+     */
+    protected function variablesScssPath(): string
+    {
+        global $CFG;
+        return $CFG->dirroot . '/theme/boost/scss/fontawesome/_variables.scss';
     }
 
     /**

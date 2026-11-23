@@ -124,6 +124,12 @@ final class MoodleBootstrapper
             $_SERVER['SERVER_SOFTWARE'] = 'PHP/' . phpversion() . ' Development Server';
             $_SERVER['REQUEST_URI'] = '/';
             $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
+            // Moodle redirects a plain-http request to an https wwwroot (initialise_fullme),
+            // which prints a redirect page instead of running the command. Match the scheme.
+            if ($this->configuredWwwrootIsHttps()) {
+                $_SERVER['HTTPS'] = 'on';
+                $_SERVER['SERVER_PORT'] = 443;
+            }
         } else {
             $this->verbose->step('Defining CLI_SCRIPT constant');
             if (!defined('CLI_SCRIPT')) {
@@ -168,6 +174,22 @@ final class MoodleBootstrapper
             };
             $this->verbose->skip('Skipping user login — ' . $reason);
         }
+    }
+
+    /**
+     * Whether config.php sets an https wwwroot. Read from the file because $CFG is only
+     * populated once config.php runs, and by then lib/setup.php has checked the request.
+     */
+    private function configuredWwwrootIsHttps(): bool
+    {
+        // From 5.1, public/config.php is a stub that includes the real ../config.php.
+        foreach ([$this->moodleDir . '/config.php', dirname($this->moodleDir) . '/config.php'] as $file) {
+            $config = @file_get_contents($file);
+            if ($config !== false && preg_match('/^\s*\$CFG->wwwroot\s*=\s*[\'"](\w+):/mi', $config, $m)) {
+                return strtolower($m[1]) === 'https';
+            }
+        }
+        return false;
     }
 
     /**

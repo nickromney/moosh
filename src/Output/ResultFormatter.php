@@ -51,9 +51,9 @@ class ResultFormatter
     private function renderCsv(array $headers, array $rows): void
     {
         $stream = fopen('php://temp', 'r+');
-        fputcsv($stream, $headers);
+        fputcsv($stream, $headers, ',', '"', '\\');
         foreach ($rows as $row) {
-            fputcsv($stream, $row);
+            fputcsv($stream, $row, ',', '"', '\\');
         }
         rewind($stream);
         $this->output->write(stream_get_contents($stream));

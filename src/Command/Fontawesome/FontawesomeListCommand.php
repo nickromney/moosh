@@ -58,6 +58,9 @@ class FontawesomeListCommand extends BaseCommand
 
     private function resolveHandler(?MoodleVersion $v): BaseHandler
     {
+        if ($v !== null && $v->isAtLeast('5.3')) {
+            return new FontawesomeList53Handler();
+        }
         return new FontawesomeList52Handler();
     }
 }

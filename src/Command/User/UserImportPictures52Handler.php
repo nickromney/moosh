@@ -294,7 +294,7 @@ class UserImportPictures52Handler extends BaseHandler
         $mapping = [];
         $lineNum = 0;
 
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, null, ',', '"', '\\')) !== false) {
             $lineNum++;
             if (count($row) < 2) {
                 continue;

@@ -86,7 +86,7 @@ class UserExport52Handler extends BaseHandler
         $verbose->step('Building CSV');
 
         $fh = fopen('php://temp', 'r+');
-        fputcsv($fh, $headers);
+        fputcsv($fh, $headers, ',', '"', '\\');
 
         foreach ($users as $user) {
             profile_load_data($user);
@@ -105,7 +105,7 @@ class UserExport52Handler extends BaseHandler
                 $row[] = (string) ($user->$key ?? '');
             }
 
-            fputcsv($fh, $row);
+            fputcsv($fh, $row, ',', '"', '\\');
         }
 
         rewind($fh);
